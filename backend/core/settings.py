@@ -1,6 +1,4 @@
 import os
-import pymysql
-pymysql.install_as_MySQLdb()
 from pathlib import Path
 from datetime import timedelta
 from dotenv import load_dotenv
@@ -34,7 +32,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    'corsheaders.middleware.CorsMiddleware', # Put CORS at the top
+    'corsheaders.middleware.CorsMiddleware',  # Put CORS at the top
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -64,39 +62,13 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'core.wsgi.application'
 
-# Database Setup
-import urllib.parse
-DATABASE_URL = os.getenv('DATABASE_URL')
-
-if DATABASE_URL:
-    url = urllib.parse.urlparse(DATABASE_URL)
-    # Support both PostgreSQL and MySQL database URLs
-    engine = 'django.db.backends.mysql'
-    if url.scheme in ['postgres', 'postgresql']:
-        engine = 'django.db.backends.postgresql'
-    
-    DATABASES = {
-        'default': {
-            'ENGINE': engine,
-            'NAME': url.path[1:],
-            'USER': url.username,
-            'PASSWORD': url.password,
-            'HOST': url.hostname,
-            'PORT': url.port or (3306 if 'mysql' in engine else 5432),
-        }
+# Database Setup (SQLite for Render deployment)
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
-else:
-    # Default to MySQL for development
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.mysql',
-            'NAME': os.getenv('DB_NAME', 'interviewprep'),
-            'USER': os.getenv('DB_USER', 'root'),
-            'PASSWORD': os.getenv('DB_PASSWORD', ''),
-            'HOST': os.getenv('DB_HOST', '127.0.0.1'),
-            'PORT': os.getenv('DB_PORT', '3306'),
-        }
-    }
+}
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -133,7 +105,7 @@ SIMPLE_JWT = {
 }
 
 # CORS Configuration
-CORS_ALLOW_ALL_ORIGINS = True # In production, set specific origins
+CORS_ALLOW_ALL_ORIGINS = True  # In production, set specific origins
 CORS_ALLOW_CREDENTIALS = True
 
 # Internationalization
